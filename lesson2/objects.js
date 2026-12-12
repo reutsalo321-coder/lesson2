@@ -44,5 +44,39 @@ document.body.innerHTML = `
         ${bookCard(book2)}
     </div>
 `;
+function discount(b, percent) {
+    b.price = b.price - (b.price * percent / 100);
+}
+function giveDiscount() {
+    discount(book, 20);
+    document.body.innerHTML = `
+        <div style="
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        ">
+            ${bookCard(book)}
+            ${bookCard(book2)}
+        </div>
+        <button onclick="giveDiscount()">הנחה של 20%</button>
+    `;
+}
+function addOne(n) {
+    n = n + 1;
+}
+let x = 5;
+addOne(x);
+console.log(x);
+document.body.innerHTML = `
+    <div style="
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+    ">
+        ${bookCard(book)}
+        ${bookCard(book2)}
+    </div>
+    <button onclick="giveDiscount()">הנחה של 20%</button>
+`;
 
 
