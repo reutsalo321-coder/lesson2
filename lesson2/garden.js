@@ -75,11 +75,21 @@ function plantCard(p) {
     `;
 }
 
-
 function render() {
-    document.body.innerHTML = `<div style="text-align:center;font-family:Arial">
-        ${plantCard(plant)}
-    </div>`;
+    const title = `יום ${day}`;
+    const controls = `
+        <button onclick="nextDay(water)">💧 השקיה</button>
+        <button onclick="nextDay(sun)">☀️ שמש</button>
+        <button onclick="nextDay(fertilize)">🧪 דשן (${plant.fertilizer})</button>
+    `;
+    document.body.innerHTML = `
+        <div style="text-align:center;font-family:Arial">
+            <h2>${title}</h2>
+            ${plantCard(plant)}
+            <p style="min-height:50px">${log}</p>
+            <div>${controls}</div>
+        </div>
+    `;
 }
 
 function startGame() {
@@ -93,3 +103,64 @@ function startGame() {
 }
 
 startGame();
+// ד2 – הטיפולים והבעיות
+
+// הגרלת מספר שלם בין שני מספרים
+const roll = (min, max) =>
+    Math.floor(Math.random() * (max - min + 1)) + min;
+
+function water(p) {
+    const growth = roll(p.power - 3, p.power + 3);
+    const actualGrowth = Math.min(growth, p.goal - p.height);
+    p.height = Math.min(p.height + growth, p.goal);
+    return `${p.emoji} ${p.name} קיבל השקיה וגדל ב-${actualGrowth} ס"מ`;
+}
+
+function sun(p) {
+    if (Math.random() < 0.3) {
+        return "☁️ הגיע ענן! הצמח לא קיבל שמש ולא גדל";
+    }
+    const growth = roll(p.power + 5, p.power * 2);
+    const actualGrowth = Math.min(growth, p.goal - p.height);
+    p.height = Math.min(p.height + growth, p.goal);
+    return `☀️ ${p.name} קיבל שמש וגדל ב-${actualGrowth} ס"מ`;
+}
+
+function fertilize(p, amount = 30) {
+    if (p.fertilizer === 0) {
+        return "אין יותר דשן!";
+    }
+    p.fertilizer--;
+    const healing = Math.min(amount, p.maxHealth - p.health);
+    p.health = Math.min(p.health + amount, p.maxHealth);
+    return `🧪 ${p.name} קיבל דשן והבריאות עלתה ב-${healing}`;
+}
+
+
+function heatWave(p) {
+    const damage = roll(10, 18);
+    p.health = Math.max(0, p.health - damage);
+    return `🔥 גל חום! ${p.name} איבד ${damage} נקודות בריאות`;
+}
+
+
+function caterpillars(p) {
+    const damage = roll(12, 22);
+    p.health = Math.max(0, p.health - damage);
+    return `🐛 זחלים תקפו! ${p.name} איבד ${damage} נקודות בריאות`;
+}
+console.log(water(plant));
+console.log(plant.height);
+
+function nextDay(careAction) {
+    if (plant.height >= plant.goal || plant.health <= 0) {
+        return;
+    }
+    log = careAction(plant);
+    if (plant.height < plant.goal && plant.health > 0) {
+        const problem = Math.random() < 0.7 ? caterpillars : heatWave;
+        log = log + "<br>" + problem(plant);
+    }
+    day++;
+    render();
+}
