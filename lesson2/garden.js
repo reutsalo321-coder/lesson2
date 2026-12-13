@@ -146,7 +146,7 @@ function fertilize(p, amount = 30) {
     }
     p.fertilizer--;
     const healing = Math.min(amount, p.maxHealth - p.health);
-    p.health = Math.min(p.health + amount, p.maxHealth);
+    p.health += healing;
     return `🧪 ${p.name} קיבל דשן והבריאות עלתה ב-${healing}`;
 }
 
@@ -163,17 +163,20 @@ function caterpillars(p) {
     p.health = Math.max(0, p.health - damage);
     return `🐛 זחלים תקפו! ${p.name} איבד ${damage} נקודות בריאות`;
 }
-console.log(water(plant));
-console.log(plant.height);
 
 function nextDay(careAction) {
-    if (plant.height >= plant.goal || plant.health <= 0) {
+    if (getResult() !== null) {
         return;
     }
     log = careAction(plant);
-    if (plant.height < plant.goal && plant.health > 0) {
-        const problem = Math.random() < 0.7 ? caterpillars : heatWave;
-        log = log + "<br>" + problem(plant);
+    if (getResult() === null) {
+        const event = Math.random();
+        if (event < 0.2) {
+            log += "<br>" + rain(plant);
+        } else {
+            const problem = event < 0.76 ? caterpillars : heatWave;
+            log += "<br>" + problem(plant);
+        }
     }
     day++;
     render();
@@ -187,3 +190,22 @@ function getResult() {
     }
     return null;
 }
+function rain(p) {
+    const healing = Math.min(15, p.maxHealth - p.health);
+    p.health += healing;
+    return `🌧️ ירד גשם! ${p.name} קיבל ${healing} נקודות בריאות`;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
