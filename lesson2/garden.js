@@ -76,12 +76,27 @@ function plantCard(p) {
 }
 
 function render() {
-    const title = `יום ${day}`;
-    const controls = `
-        <button onclick="nextDay(water)">💧 השקיה</button>
-        <button onclick="nextDay(sun)">☀️ שמש</button>
-        <button onclick="nextDay(fertilize)">🧪 דשן (${plant.fertilizer})</button>
-    `;
+    const result = getResult();
+    let title;
+    if (result === "grown") {
+        title = "🌻 הצמח גדל! כל הכבוד";
+    } else if (result === "wilted") {
+        title = "🥀 הצמח נבל";
+    } else {
+        title = `יום ${day}`;
+    }
+    let controls;
+    if (result !== null) {
+        controls = `
+            <button onclick="startGame()">🔄 משחק חדש</button>
+        `;
+    } else {
+        controls = `
+            <button onclick="nextDay(water)">💧 השקיה</button>
+            <button onclick="nextDay(sun)">☀️ שמש</button>
+            <button onclick="nextDay(fertilize)">🧪 דשן (${plant.fertilizer})</button>
+        `;
+    }
     document.body.innerHTML = `
         <div style="text-align:center;font-family:Arial">
             <h2>${title}</h2>
@@ -91,7 +106,6 @@ function render() {
         </div>
     `;
 }
-
 function startGame() {
     plant = createPlant(Math.floor(Math.random() * 3) + 1);
 
@@ -163,4 +177,13 @@ function nextDay(careAction) {
     }
     day++;
     render();
+}
+function getResult() {
+    if (plant.height >= plant.goal) {
+        return "grown";
+    }
+    if (plant.health <= 0) {
+        return "wilted";
+    }
+    return null;
 }
